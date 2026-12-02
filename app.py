@@ -40,7 +40,7 @@ PLANS = {
   ("Evaluá el riesgo", "Revisá equipo, comida y seguridad antes de explorar lugares peligrosos.", "💀"),
  ]
 }
-TOTAL_PLAN_DAYS = 2000
+TOTAL_PLAN_DAYS = 2007
 
 
 LONG_TASKS = {
