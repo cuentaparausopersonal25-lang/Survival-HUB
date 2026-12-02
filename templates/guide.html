@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block title %}Guía del superviviente — SURVIVAL HUB{% endblock %}{% block content %}
+<section class="worldHeader"><div class="eyebrow">ENCICLOPEDIA DEL EXPLORADOR</div><h1>Prepará cada<br><span class="green">gran aventura.</span></h1><p>Una guía práctica para progresar desde tu primer tronco hasta derrotar al Ender Dragon.</p></section>
+<section class="section"><div class="heading"><div><div class="eyebrow">PROGRESIÓN</div><h2>Ruta del superviviente</h2><p>Una hoja de ruta orientativa. Adaptala a tu mundo.</p></div></div><div class="guideGrid">
+{% for item in stages %}<article class="guideCard"><div class="guideIcon">{{ item[0] }}</div><div class="eyebrow">{{ item[1] }}</div><h3>{{ item[2] }}</h3><p>{{ item[3] }}</p><ul>{% for task in item[4] %}<li>{{ task }}</li>{% endfor %}</ul></article>{% endfor %}
+</div></section>
+<section class="section"><div class="heading"><div><div class="eyebrow">ANTES DE SALIR</div><h2>Checklist de expedición</h2><p>Marcá lo que ya guardaste en tu inventario.</p></div></div><div class="checkGrid">{% for item in checklist %}<label class="checkItem"><input type="checkbox"><span>{{ item }}</span></label>{% endfor %}</div></section>{% endblock %}
