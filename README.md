@@ -1,0 +1,39 @@
+# SURVIVAL HUB — MEGA EXTREMA
+
+Planificador web instalable para organizar mundos de Minecraft por días reales.
+
+## Funciones incluidas
+- Crear mundos en modo Survival, Técnico o Hardcore.
+- Fecha real de inicio: calcula automáticamente qué día del plan corresponde hoy.
+- Objetivos iniciales por modo, con casillas de progreso.
+- Crear objetivos personalizados en el día que quieras.
+- Consejos de supervivencia.
+- Interfaz responsive para PC y celulares.
+- PWA: instalable como aplicación desde navegadores compatibles y con caché básica para abrir la interfaz sin conexión.
+- Enlace a la web oficial de Minecraft.
+
+## Ejecutar en Windows
+1. Instalá Python 3.11+.
+2. Abrí CMD en esta carpeta.
+3. Ejecutá:
+   `py -m venv venv`
+   `venv\Scripts\activate`
+   `pip install -r requirements.txt`
+   `python app.py`
+4. Entrá a http://127.0.0.1:5000
+
+## Publicar en Render
+- Build: `pip install -r requirements.txt`
+- Start: `gunicorn app:app`
+- Environment variable: `SECRET_KEY` (Render puede generarla con render.yaml).
+
+SQLite local puede perder datos si Render reemplaza el filesystem. Para conservar mundos en producción, agregá un Persistent Disk y configurá `DATABASE_PATH=/var/data/survival_hub.db`, o conectá PostgreSQL.
+
+## Instalar como app
+- Publicá la web con HTTPS.
+- Android: abrí la URL en Chrome → menú ⋮ → “Instalar aplicación” o “Agregar a pantalla principal”.
+- Windows: abrí la URL en Chrome o Edge → icono de instalar en la barra de direcciones o menú → “Instalar”.
+- La PWA es una app instalable desde el navegador; no es todavía una APK de Play Store ni una app nativa de Microsoft Store.
+
+## Minecraft
+El botón “Abrir Minecraft” lleva a la web oficial. Una web externa no puede garantizar abrir el juego instalado en todos los equipos; el comportamiento depende del sistema y de los enlaces admitidos por cada dispositivo.
