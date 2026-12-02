@@ -3,6 +3,10 @@
 Planificador web instalable para organizar mundos de Minecraft por días reales.
 
 ## Funciones incluidas
+- Guía de progresión desde el primer día hasta el End y el endgame.
+- Herramientas: conversor de coordenadas Nether, calculadora de stacks, distancia entre puntos y tiempo de días Minecraft.
+- Panel de estadísticas y logros desbloqueables por objetivos completados.
+- Navegación ampliada y diseño responsive para las nuevas secciones.
 - Crear mundos en modo Survival, Técnico o Hardcore.
 - Fecha real de inicio: calcula automáticamente qué día del plan corresponde hoy.
 - Objetivos iniciales por modo, con casillas de progreso.
@@ -27,7 +31,7 @@ Planificador web instalable para organizar mundos de Minecraft por días reales.
 - Start: `gunicorn app:app`
 - Environment variable: `SECRET_KEY` (Render puede generarla con render.yaml).
 
-SQLite local puede perder datos si Render reemplaza el filesystem. Para conservar mundos en producción, agregá un Persistent Disk y configurá `DATABASE_PATH=/var/data/survival_hub.db`, o conectá PostgreSQL.
+La aplicación funciona sin disco persistente usando `survival_hub.db` en el filesystem local. Si queda configurada una ruta de disco inexistente, intenta volver automáticamente al archivo local. **En Render sin disco persistente los datos pueden perderse al reiniciar o desplegar.** Para conservarlos, necesitás un disco persistente o una base PostgreSQL.
 
 ## Instalar como app
 - Publicá la web con HTTPS.
