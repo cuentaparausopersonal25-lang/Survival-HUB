@@ -165,6 +165,7 @@ def create():
     return redirect(url_for("world",wid=wid))
 @app.route("/world/<int:wid>")
 def world(wid):
+    init_db()
     w=get_world(wid)
     if not w: return redirect(url_for("index"))
     ensure_world_plan(wid, w['mode'], w['play_minutes'])
