@@ -1,7 +1,7 @@
 {
-  "name": "SURVIVAL HUB - Minecraft Planner",
-  "short_name": "Survival Hub",
-  "description": "Organizá tu mundo de Minecraft día a día.",
+  "name": "SURVIVAL HUB — Tu app para Minecraft",
+  "short_name": "Survival HUB",
+  "description": "Organizá tus sesiones de Minecraft con objetivos adaptados al tiempo que tenés.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
