@@ -4,6 +4,13 @@
 <form class="panel" method="post" action="/create"><label>Nombre del mundo<input name="name" placeholder="Ej: Mi survival definitivo" maxlength="60" required></label>
 <div class="label">Elegí tu modo de juego</div><div class="modes">{% for key,m in modes.items() %}<label class="mode"><input type="radio" name="mode" value="{{ key }}" {% if key=='survival' %}checked{% endif %}><span class="modeIcon">{{ m[1] }}</span><b>{{ m[0] }}</b><small>{{ m[2] }}</small></label>{% endfor %}</div>
 <div class="two"><label>Fecha de inicio<input type="date" name="start_date" value="{{ today or '' }}" id="startDate"></label><label>Edición<select name="edition"><option>Java / Bedrock</option><option>Java Edition</option><option>Bedrock Edition</option></select></label></div>
+<label>¿Cuánto tiempo tenés para jugar por sesión?</label><div class="timeChoices">
+<label class="timeChoice"><input type="radio" name="play_minutes" value="30"><span>⚡</span><b>30 min</b><small>Sesión rápida</small></label>
+<label class="timeChoice"><input type="radio" name="play_minutes" value="60" checked><span>🎮</span><b>1 hora</b><small>Tranqui</small></label>
+<label class="timeChoice"><input type="radio" name="play_minutes" value="90"><span>🔥</span><b>1 h 30</b><small>Avance medio</small></label>
+<label class="timeChoice"><input type="radio" name="play_minutes" value="120"><span>⛏️</span><b>2 horas</b><small>Sesión larga</small></label>
+<label class="timeChoice"><input type="radio" name="play_minutes" value="180"><span>🚀</span><b>3 h+</b><small>Maratón</small></label></div>
+<p class="muted">Los objetivos se ajustan a tu tiempo. Un día del plan representa una sesión de juego, no un día dentro de Minecraft.</p>
 <label>Notas (opcional)<textarea name="notes" rows="2" placeholder="Semilla, objetivos especiales, amigos..."></textarea></label><button class="btn" type="submit">Crear mi survival →</button></form></section>
 <section class="section"><div class="heading"><div><div class="eyebrow">TUS PARTIDAS</div><h2>Mundos creados</h2><p>Volvé a tu plan cuando quieras.</p></div></div>
 {% if worlds %}<div class="worldGrid">{% for w in worlds %}<a class="worldCard" href="/world/{{ w.id }}"><span class="worldEmoji">{{ modes[w.mode][1] }}</span><span class="tag">{{ modes[w.mode][0] }}</span><h3>{{ w.name }}</h3><small>Inicio: {{ w.start_date }} · {{ w.edition }}</small><b>Abrir mundo →</b></a>{% endfor %}</div>{% else %}<div class="empty"><div>🗺️</div><h3>Tu aventura todavía no empezó</h3><p>Creá tu primer mundo y armá tu ruta de progreso.</p></div>{% endif %}</section>{% endblock %}
