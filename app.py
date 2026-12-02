@@ -51,7 +51,19 @@ TIPS = [
 ]
 
 def connect():
-    c=sqlite3.connect(DB); c.row_factory=sqlite3.Row; return c
+    global DB
+    try:
+        c = sqlite3.connect(DB)
+    except sqlite3.OperationalError:
+        # Si quedó configurada una ruta de disco que ya no existe en Render,
+        # usar el filesystem local para que la aplicación siga arrancando.
+        fallback = os.path.join(os.getcwd(), "survival_hub.db")
+        if os.path.abspath(DB) == os.path.abspath(fallback):
+            raise
+        DB = fallback
+        c = sqlite3.connect(DB)
+    c.row_factory = sqlite3.Row
+    return c
 def init_db():
     with connect() as c:
         c.execute("""CREATE TABLE IF NOT EXISTS worlds(
