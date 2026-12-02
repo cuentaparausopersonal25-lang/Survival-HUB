@@ -174,7 +174,12 @@ def world(wid):
     w=get_world(wid)
     if not w: return redirect(url_for("index"))
     ensure_world_plan(wid, w['mode'], w['play_minutes'])
-    today = min(TOTAL_PLAN_DAYS, max(1, (date.today() - date.fromisoformat(w['start_date'])).days + 1))
+    with connect() as c:
+        next_task = c.execute("""SELECT t.day FROM tasks t
+            JOIN (SELECT MIN(id) AS id FROM tasks WHERE world_id=? GROUP BY day) p ON p.id=t.id
+            WHERE t.done=0 ORDER BY t.day LIMIT 1""", (wid,)).fetchone()
+    # El día avanza cuando completás la sesión, no porque pasó una fecha del calendario.
+    today = next_task['day'] if next_task else TOTAL_PLAN_DAYS
     try: page_start=max(1,min(TOTAL_PLAN_DAYS,int(request.args.get('from_day',today))))
     except ValueError: page_start=today
     page_end=min(TOTAL_PLAN_DAYS,page_start+13)
