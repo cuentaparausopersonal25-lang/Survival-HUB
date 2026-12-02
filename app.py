@@ -40,6 +40,8 @@ PLANS = {
   ("Evaluá el riesgo", "Revisá equipo, comida y seguridad antes de explorar lugares peligrosos.", "💀"),
  ]
 }
+TOTAL_PLAN_DAYS = 2000
+
 TIPS = [
  ("No piques recto hacia abajo", "Usá escaleras o una mina en diagonal para reducir el riesgo de caídas y lava."),
  ("Llevá comida extra", "La exploración consume hambre. Guardá una reserva para el viaje de regreso."),
