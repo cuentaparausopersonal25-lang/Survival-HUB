@@ -4,7 +4,7 @@
 <link rel="manifest" href="/manifest.json"><link rel="icon" href="/static/icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ url_for('static',filename='css/style.css') }}"><title>{% block title %}SURVIVAL HUB{% endblock %}</title></head>
-<body><header class="top"><a class="brand" href="/"><span class="logo">▦</span>SURVIVAL<span class="green">HUB</span></a><nav><a href="/">Mundos</a><a href="/guide">Guía</a><a href="/tools">Herramientas</a><a href="/achievements">Logros</a><a class="navbtn" href="https://www.minecraft.net/" target="_blank" rel="noopener">Minecraft ↗</a></nav></header>
+<body><header class="top"><a class="brand" href="/"><span class="logo">▦</span>SURVIVAL<span class="green">HUB</span></a><nav><a href="/">Mundos</a><a href="/guide">Guía</a><a href="/tools">Herramientas</a><a href="/achievements">Logros</a><button class="navbtn installApp" id="installApp" type="button" hidden>＋ Instalar app</button><a class="navbtn" href="https://www.minecraft.net/" target="_blank" rel="noopener">Minecraft ↗</a></nav></header>
 <main>{% with msgs=get_flashed_messages() %}{% if msgs %}<div class="notice">{{ msgs[0] }}</div>{% endif %}{% endwith %}{% block content %}{% endblock %}</main>
 <footer><b>SURVIVAL HUB</b><span>Tu aventura, organizada. · Proyecto fan no oficial.</span></footer>
 <script src="{{ url_for('static',filename='js/main.js') }}"></script></body></html>
