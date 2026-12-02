@@ -49,14 +49,43 @@ LONG_TASKS = {
  'hardcore': [('Inspección de seguridad','Revisá iluminación, entradas y salidas.','🛡️'),('Reserva de emergencia','Guardá comida y equipo en un refugio seguro.','🎒'),('Exploración controlada','Visitá una zona cercana y regresá seguro.','🧭'),('Refuerzo de base','Mejorá muros, iluminación y rutas de escape.','🏰'),('Minería conservadora','Llevá bloques, agua y ruta de salida.','⛏️'),('Revisión de equipo','Repará armadura, escudo y herramientas.','🧰'),('Ruta alternativa','Prepará otro camino seguro a casa.','🛤️'),('Abastecimiento','Asegurá comida renovable y provisiones.','🥕'),('Expedición planificada','Definí destino, inventario y retirada.','🗺️'),('Guardá objetos valiosos','Dejá objetos raros antes de salir.','💎'),('Defensa perimetral','Iluminá el perímetro de tu base.','🔦'),('Puesto avanzado','Construí un refugio intermedio.','🏕️'),('Preparación Nether','Revisá resistencia al fuego y coordenadas.','🔥'),('Evaluá riesgos','Evitá combates innecesarios.','⚠️'),('Mantenimiento preventivo','Revisá equipo, comida y rutas.','✅')]
 }
 
-def task_for_day(mode, day):
+def task_for_day(mode, day, minutes=60):
+    minutes = int(minutes or 60)
     if day <= len(PLANS[mode]):
         title, desc, emoji = PLANS[mode][day - 1]
-        return (day, emoji + ' ' + title, desc)
-    pool = LONG_TASKS[mode]
-    phase = 'Consolidación' if day <= 30 else 'Expansión' if day <= 100 else 'Desarrollo' if day <= 365 else 'Especialización' if day <= 1000 else 'Legado'
-    title, desc, emoji = pool[(day - len(PLANS[mode]) - 1) % len(pool)]
-    return (day, f'{emoji} Día {day}: {title} · {phase}', desc)
+    else:
+        pool = LONG_TASKS[mode]
+        phase = 'Consolidación' if day <= 30 else 'Expansión' if day <= 100 else 'Desarrollo' if day <= 365 else 'Especialización' if day <= 1000 else 'Legado'
+        title, desc, emoji = pool[(day - len(PLANS[mode]) - 1) % len(pool)]
+        title = f'Día {day}: {title} · {phase}'
+
+    if day == 1 and mode in ('survival', 'hardcore'):
+        if minutes <= 30:
+            title, desc = 'Primeros recursos y refugio rápido', 'Conseguí 8–12 troncos, fabricá mesa y herramientas básicas, reuní algo de comida y prepará un refugio temporal. No hace falta terminar una casa.'
+        elif minutes <= 60:
+            title, desc = 'Primera noche bajo control', 'Conseguí 16–24 troncos, herramientas de piedra, comida y un refugio iluminado. Si encontrás lana, prepará una cama; si no, dejalo para otra sesión.'
+        elif minutes <= 90:
+            title, desc = 'Base inicial y primera noche', 'Conseguí madera y piedra, fabricá herramientas, asegurá comida y construí una base inicial iluminada. Intentá conseguir cama y organizar un cofre.'
+        else:
+            title, desc = 'Fundación de tu mundo', 'Conseguí recursos, herramientas de piedra, comida y cama. Construí un refugio seguro, iluminá el perímetro y prepará almacenamiento.'
+    elif day == 1 and mode == 'tecnico':
+        if minutes <= 30:
+            title, desc = 'Puesto de trabajo básico', 'Conseguí 8–12 troncos, fabricá mesa, herramientas básicas y un horno. Guardá los recursos y marcá la zona de tu futura base técnica.'
+        elif minutes <= 60:
+            title, desc = 'Estación técnica inicial', 'Conseguí madera, piedra y carbón; fabricá herramientas de piedra, horno, cofres y mesa de trabajo. Elegí una zona plana para futuras máquinas.'
+        else:
+            title, desc = 'Fundación del centro técnico', 'Prepará estación de crafteo, hornos, cofres y una zona plana. Reuní piedra, carbón y algo de hierro; no empieces aún una granja enorme.'
+    elif minutes <= 30:
+        desc += ' Priorizá el primer paso y dejá anotado qué falta para la próxima sesión.'
+    elif minutes <= 60:
+        desc += ' Concentrate en el objetivo principal; no intentes hacer varias construcciones grandes en una sola sesión.'
+    elif minutes <= 90:
+        desc += ' Si terminás lo principal, avanzá una mejora pequeña relacionada.'
+    else:
+        desc += ' Además del objetivo principal, reuní materiales y dejá preparada la siguiente etapa.'
+
+    label = '30 min' if minutes <= 30 else '1 hora' if minutes <= 60 else '1 h 30' if minutes <= 90 else '2 horas' if minutes <= 120 else '3 h+'
+    return (day, f'{emoji} {title} · {label}', desc)
 
 TIPS = [
  ("No piques recto hacia abajo", "Usá escaleras o una mina en diagonal para reducir el riesgo de caídas y lava."),
@@ -92,10 +121,13 @@ def init_db():
         id INTEGER PRIMARY KEY AUTOINCREMENT, world_id INTEGER NOT NULL,
         day INTEGER NOT NULL, title TEXT NOT NULL, description TEXT NOT NULL,
         done INTEGER DEFAULT 0, FOREIGN KEY(world_id) REFERENCES worlds(id))""")
-def ensure_world_plan(wid, mode):
+        columns = {row[1] for row in c.execute('PRAGMA table_info(worlds)').fetchall()}
+        if 'play_minutes' not in columns:
+            c.execute('ALTER TABLE worlds ADD COLUMN play_minutes INTEGER NOT NULL DEFAULT 60')
+def ensure_world_plan(wid, mode, minutes=60):
     with connect() as c:
         existing = {row[0] for row in c.execute('SELECT day FROM tasks WHERE world_id=?', (wid,)).fetchall()}
-        missing = [task_for_day(mode, day) for day in range(1, TOTAL_PLAN_DAYS + 1) if day not in existing]
+        missing = [task_for_day(mode, day, minutes) for day in range(1, TOTAL_PLAN_DAYS + 1) if day not in existing]
         c.executemany('INSERT INTO tasks(world_id,day,title,description) VALUES(?,?,?,?)',
                       [(wid, day, title, desc) for day, title, desc in missing])
 
@@ -120,19 +152,22 @@ def create():
     except ValueError: start=date.today().isoformat()
     edition=request.form.get("edition","Java / Bedrock")[:40]
     notes=request.form.get("notes","").strip()[:1000]
+    try: play_minutes = int(request.form.get("play_minutes", "60"))
+    except ValueError: play_minutes = 60
+    if play_minutes not in (30, 60, 90, 120, 180): play_minutes = 60
     with connect() as c:
-        cur=c.execute("INSERT INTO worlds(owner,name,mode,start_date,edition,notes,created_at) VALUES(?,?,?,?,?,?,?)",
-          (owner(),name,mode,start,edition,notes,datetime.now().isoformat(timespec="seconds")))
+        cur=c.execute("INSERT INTO worlds(owner,name,mode,start_date,edition,notes,created_at,play_minutes) VALUES(?,?,?,?,?,?,?,?)",
+          (owner(),name,mode,start,edition,notes,datetime.now().isoformat(timespec="seconds"),play_minutes))
         wid=cur.lastrowid
         c.executemany("INSERT INTO tasks(world_id,day,title,description) VALUES(?,?,?,?)",
                       [(wid, day, title, desc) for day, title, desc in
-                       (task_for_day(mode, n) for n in range(1, TOTAL_PLAN_DAYS + 1))])
+                       (task_for_day(mode, n, play_minutes) for n in range(1, TOTAL_PLAN_DAYS + 1))])
     return redirect(url_for("world",wid=wid))
 @app.route("/world/<int:wid>")
 def world(wid):
     w=get_world(wid)
     if not w: return redirect(url_for("index"))
-    ensure_world_plan(wid, w['mode'])
+    ensure_world_plan(wid, w['mode'], w['play_minutes'])
     today = min(TOTAL_PLAN_DAYS, max(1, (date.today() - date.fromisoformat(w['start_date'])).days + 1))
     try: page_start=max(1,min(TOTAL_PLAN_DAYS,int(request.args.get('from_day',today))))
     except ValueError: page_start=today
@@ -142,7 +177,7 @@ def world(wid):
         visible=c.execute("SELECT * FROM tasks WHERE world_id=? AND day BETWEEN ? AND ? ORDER BY day,id",(wid,page_start,page_end)).fetchall()
     done=sum(t['done'] for t in tasks); progress=round(done/TOTAL_PLAN_DAYS*100) if tasks else 0
     return render_template('world.html',w=w,tasks=visible,today=today,done=done,progress=progress,
-                           total_days=TOTAL_PLAN_DAYS,page_start=page_start,page_end=page_end,tips=TIPS)
+                           total_days=TOTAL_PLAN_DAYS,page_start=page_start,page_end=page_end,tips=TIPS,play_minutes=w['play_minutes'])
 @app.post("/task/<int:tid>/toggle")
 def toggle(tid):
     with connect() as c:
