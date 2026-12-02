@@ -132,10 +132,17 @@ def create():
 def world(wid):
     w=get_world(wid)
     if not w: return redirect(url_for("index"))
-    with connect() as c: tasks=c.execute("SELECT * FROM tasks WHERE world_id=? ORDER BY day,id",(wid,)).fetchall()
-    today=max(1,(date.today()-date.fromisoformat(w["start_date"])).days+1)
-    done=sum(t["done"] for t in tasks); progress=round(done/len(tasks)*100) if tasks else 0
-    return render_template("world.html",w=w,tasks=tasks,today=today,done=done,progress=progress,tips=TIPS)
+    ensure_world_plan(wid, w['mode'])
+    today=min(TOTAL_PLAN_DAYS, max(1,(date.today()-date.fromisoformat(w['start_date'])).days+1))
+    try: page_start=max(1,min(TOTAL_PLAN_DAYS,int(request.args.get('from_day',today))))
+    except ValueError: page_start=today
+    page_end=min(TOTAL_PLAN_DAYS,page_start+13)
+    with connect() as c:
+        tasks=c.execute("SELECT * FROM tasks WHERE world_id=? ORDER BY day,id",(wid,)).fetchall()
+        visible=c.execute("SELECT * FROM tasks WHERE world_id=? AND day BETWEEN ? AND ? ORDER BY day,id",(wid,page_start,page_end)).fetchall()
+    done=sum(t['done'] for t in tasks); progress=round(done/TOTAL_PLAN_DAYS*100) if tasks else 0
+    return render_template('world.html',w=w,tasks=visible,today=today,done=done,progress=progress,
+                           total_days=TOTAL_PLAN_DAYS,page_start=page_start,page_end=page_end,tips=TIPS)
 @app.post("/task/<int:tid>/toggle")
 def toggle(tid):
     with connect() as c:
@@ -147,7 +154,7 @@ def add(wid):
     if not get_world(wid): return redirect(url_for("index"))
     title=request.form.get("title","").strip()[:90]
     desc=request.form.get("description","").strip()[:240] or "Objetivo personalizado"
-    try: day=max(1,int(request.form.get("day","1")))
+    try: day=max(1,min(TOTAL_PLAN_DAYS,int(request.form.get("day","1"))))
     except ValueError: day=1
     if title:
         with connect() as c: c.execute("INSERT INTO tasks(world_id,day,title,description) VALUES(?,?,?,?)",(wid,day,title,desc))
