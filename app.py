@@ -130,6 +130,11 @@ def ensure_world_plan(wid, mode, minutes=60):
         missing = [task_for_day(mode, day, minutes) for day in range(1, TOTAL_PLAN_DAYS + 1) if day not in existing]
         c.executemany('INSERT INTO tasks(world_id,day,title,description) VALUES(?,?,?,?)',
                       [(wid, day, title, desc) for day, title, desc in missing])
+        # Actualiza la misión principal de cada día sin tocar su estado ni objetivos personalizados.
+        primary = c.execute('SELECT MIN(id), day FROM tasks WHERE world_id=? GROUP BY day', (wid,)).fetchall()
+        for task_id, day in primary:
+            _, title, desc = task_for_day(mode, day, minutes)
+            c.execute('UPDATE tasks SET title=?, description=? WHERE id=?', (title, desc, task_id))
 
 def owner():
     if "owner" not in session: session["owner"]=str(uuid.uuid4())
