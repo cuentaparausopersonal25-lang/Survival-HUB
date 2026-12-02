@@ -92,6 +92,13 @@ def init_db():
         id INTEGER PRIMARY KEY AUTOINCREMENT, world_id INTEGER NOT NULL,
         day INTEGER NOT NULL, title TEXT NOT NULL, description TEXT NOT NULL,
         done INTEGER DEFAULT 0, FOREIGN KEY(world_id) REFERENCES worlds(id))""")
+def ensure_world_plan(wid, mode):
+    with connect() as c:
+        existing = {row[0] for row in c.execute('SELECT day FROM tasks WHERE world_id=?', (wid,)).fetchall()}
+        missing = [task_for_day(mode, day) for day in range(1, TOTAL_PLAN_DAYS + 1) if day not in existing]
+        c.executemany('INSERT INTO tasks(world_id,day,title,description) VALUES(?,?,?,?)',
+                      [(wid, day, title, desc) for day, title, desc in missing])
+
 def owner():
     if "owner" not in session: session["owner"]=str(uuid.uuid4())
     return session["owner"]
@@ -117,8 +124,9 @@ def create():
         cur=c.execute("INSERT INTO worlds(owner,name,mode,start_date,edition,notes,created_at) VALUES(?,?,?,?,?,?,?)",
           (owner(),name,mode,start,edition,notes,datetime.now().isoformat(timespec="seconds")))
         wid=cur.lastrowid
-        for n,(title,desc,emoji) in enumerate(PLANS[mode],1):
-            c.execute("INSERT INTO tasks(world_id,day,title,description) VALUES(?,?,?,?)",(wid,n,emoji+" "+title,desc))
+        c.executemany("INSERT INTO tasks(world_id,day,title,description) VALUES(?,?,?,?)",
+                      [(wid, day, title, desc) for day, title, desc in
+                       (task_for_day(mode, n) for n in range(1, TOTAL_PLAN_DAYS + 1))])
     return redirect(url_for("world",wid=wid))
 @app.route("/world/<int:wid>")
 def world(wid):
