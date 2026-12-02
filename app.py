@@ -133,7 +133,7 @@ def world(wid):
     w=get_world(wid)
     if not w: return redirect(url_for("index"))
     ensure_world_plan(wid, w['mode'])
-    today=min(TOTAL_PLAN_DAYS, max(1,(date.today()-date.fromisoformat(w['start_date'])).days+1)))
+    today = min(TOTAL_PLAN_DAYS, max(1, (date.today() - date.fromisoformat(w['start_date'])).days + 1))
     try: page_start=max(1,min(TOTAL_PLAN_DAYS,int(request.args.get('from_day',today))))
     except ValueError: page_start=today
     page_end=min(TOTAL_PLAN_DAYS,page_start+13)
