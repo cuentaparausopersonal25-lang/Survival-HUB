@@ -8,6 +8,9 @@ Planificador web instalable para organizar mundos de Minecraft por días reales.
 - Panel de estadísticas y logros desbloqueables por objetivos completados.
 - Navegación ampliada y diseño responsive para las nuevas secciones.
 - Crear mundos en modo Survival, Técnico o Hardcore.
+- Planificación extendida de 2007 días por mundo (2000 días adicionales), con misiones por modo y etapas de progreso.
+- Navegación por bloques de 14 días, salto directo a cualquier día y objetivos personalizados hasta el día 2007.
+- Los mundos anteriores reciben automáticamente los días que les faltan al abrirlos.
 - Fecha real de inicio: calcula automáticamente qué día del plan corresponde hoy.
 - Objetivos iniciales por modo, con casillas de progreso.
 - Crear objetivos personalizados en el día que quieras.
