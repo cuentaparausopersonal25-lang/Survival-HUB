@@ -42,6 +42,22 @@ PLANS = {
 }
 TOTAL_PLAN_DAYS = 2000
 
+
+LONG_TASKS = {
+ 'survival': [('Expandí tu refugio','Ampliá tu casa y protegé la zona.','🏡'),('Explorá un bioma','Visitá un bioma nuevo y anotá coordenadas.','🧭'),('Mejorá cultivos','Ampliá tu granja y guardá semillas.','🌾'),('Expedición minera','Prepará comida, antorchas y escudo.','⛏️'),('Decorá tu base','Agregá caminos, jardines e iluminación.','🪴'),('Asegurá recursos','Reponé madera, piedra, carbón e hierro.','📦'),('Puesto avanzado','Construí un refugio lejos de tu base.','🏕️'),('Visitá una estructura','Explorá una estructura y guardá el botín.','🏛️'),('Mejorá tu equipo','Repará y encantá herramientas y armadura.','🛡️'),('Ruta comercial','Organizá aldeanos y puestos de trabajo.','💚'),('Construí un puente','Conectá dos zonas separadas.','🌉'),('Ordená el almacén','Clasificá cofres y etiquetá materiales.','🗄️'),('Explorá el océano','Buscá tesoros y explorá con cuidado.','🌊'),('Mega construcción','Reuní materiales para un proyecto grande.','🏗️'),('Mantenimiento','Revisá granjas, caminos y seguridad.','🔧')],
+ 'tecnico': [('Optimización de granja','Medí el rendimiento y mejorá recolección.','⚙️'),('Circuito de redstone','Construí un circuito con repetidores o pistones.','🔴'),('Clasificador','Diseñá y probá un filtro de objetos.','📦'),('Granja de experiencia','Planificá una fuente segura de experiencia.','✨'),('Transporte de objetos','Conectá cofres con tolvas o vagonetas.','🚂'),('Granja de materiales','Diseñá una granja para un recurso útil.','🏭'),('Centro de control','Agrupá palancas e indicadores.','🎛️'),('Mejorá eficiencia','Reducí recorridos y puntos de atasco.','📈'),('Proyecto de aldeanos','Organizá puestos de trabajo e intercambios.','🧑‍🌾'),('Almacén automático','Ampliá el almacenamiento clasificado.','🗃️'),('Prueba de seguridad','Verificá que tus mecanismos sean seguros.','🧪'),('Nueva automatización','Automatizá una tarea repetitiva.','🤖'),('Red de transporte','Conectá instalaciones con vías o caminos.','🚄'),('Documentá el diseño','Anotá materiales y funcionamiento.','📐'),('Mantenimiento técnico','Revisá tolvas, cofres y circuitos.','🛠️')],
+ 'hardcore': [('Inspección de seguridad','Revisá iluminación, entradas y salidas.','🛡️'),('Reserva de emergencia','Guardá comida y equipo en un refugio seguro.','🎒'),('Exploración controlada','Visitá una zona cercana y regresá seguro.','🧭'),('Refuerzo de base','Mejorá muros, iluminación y rutas de escape.','🏰'),('Minería conservadora','Llevá bloques, agua y ruta de salida.','⛏️'),('Revisión de equipo','Repará armadura, escudo y herramientas.','🧰'),('Ruta alternativa','Prepará otro camino seguro a casa.','🛤️'),('Abastecimiento','Asegurá comida renovable y provisiones.','🥕'),('Expedición planificada','Definí destino, inventario y retirada.','🗺️'),('Guardá objetos valiosos','Dejá objetos raros antes de salir.','💎'),('Defensa perimetral','Iluminá el perímetro de tu base.','🔦'),('Puesto avanzado','Construí un refugio intermedio.','🏕️'),('Preparación Nether','Revisá resistencia al fuego y coordenadas.','🔥'),('Evaluá riesgos','Evitá combates innecesarios.','⚠️'),('Mantenimiento preventivo','Revisá equipo, comida y rutas.','✅')]
+}
+
+def task_for_day(mode, day):
+    if day <= len(PLANS[mode]):
+        title, desc, emoji = PLANS[mode][day - 1]
+        return (day, emoji + ' ' + title, desc)
+    pool = LONG_TASKS[mode]
+    phase = 'Consolidación' if day <= 30 else 'Expansión' if day <= 100 else 'Desarrollo' if day <= 365 else 'Especialización' if day <= 1000 else 'Legado'
+    title, desc, emoji = pool[(day - len(PLANS[mode]) - 1) % len(pool)]
+    return (day, f'{emoji} Día {day}: {title} · {phase}', desc)
+
 TIPS = [
  ("No piques recto hacia abajo", "Usá escaleras o una mina en diagonal para reducir el riesgo de caídas y lava."),
  ("Llevá comida extra", "La exploración consume hambre. Guardá una reserva para el viaje de regreso."),
