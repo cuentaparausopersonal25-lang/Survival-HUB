@@ -122,6 +122,42 @@ def delete(wid):
     return redirect(url_for("index"))
 @app.route("/tips")
 def tips(): return render_template("tips.html",tips=TIPS)
+
+@app.route("/guide")
+def guide():
+    stages = [
+      ("🪵","ETAPA 01 · INICIO","Primeros pasos","Asegurá recursos básicos y sobreviví a las primeras noches.",["Talá madera y fabricá herramientas","Construí refugio e iluminá la zona","Conseguí cama, comida y escudo"]),
+      ("⛏️","ETAPA 02 · MINERÍA","Hierro y diamantes","Prepará expediciones con equipo, antorchas y rutas de salida.",["Fabricá pico de hierro y cubo","Buscá diamantes con cuidado","Encantá equipo y prepará yunques"]),
+      ("🌾","ETAPA 03 · ESTABILIDAD","Una base autosuficiente","Construí sistemas que te den comida, materiales y experiencia.",["Granja de cultivos y animales","Zona de almacenamiento ordenada","Granja de experiencia y aldeanos"]),
+      ("🔥","ETAPA 04 · NETHER","Dimensión peligrosa","Prepará resistencia al fuego, bloques y coordenadas antes de entrar.",["Conseguí varas de blaze y verrugas","Intercambiá con piglins","Buscá fortalezas y restos de bastión"]),
+      ("🐉","ETAPA 05 · EL END","El desafío final","Llevá arcos, flechas, bloques, comida y perlas de ender.",["Encontrá la fortaleza","Activá el portal del End","Derrotá al Ender Dragon y explorá"]),
+      ("🏗️","ETAPA 06 · ENDGAME","Tu mundo definitivo","Convertí tu mundo en un proyecto a largo plazo.",["Construí granjas avanzadas","Conseguí élitros y shulkers","Diseñá una mega base y caminos"])
+    ]
+    checklist = ["Armadura y escudo","Pico y herramientas de repuesto","Comida suficiente","Antorchas y bloques","Cubo de agua","Cama (si corresponde)","Arco y flechas","Coordenadas anotadas","Cofre para objetos valiosos","Plan de regreso"]
+    return render_template("guide.html", stages=stages, checklist=checklist)
+
+@app.route("/tools")
+def tools():
+    return render_template("tools.html")
+
+@app.route("/achievements")
+def achievements():
+    with connect() as c:
+        worlds = c.execute("SELECT COUNT(*) FROM worlds WHERE owner=?", (owner(),)).fetchone()[0]
+        totals = c.execute("SELECT COUNT(*), COALESCE(SUM(done),0) FROM tasks JOIN worlds ON worlds.id=tasks.world_id WHERE worlds.owner=?", (owner(),)).fetchone()
+    total, done = totals[0], totals[1]
+    rate = round(done / total * 100) if total else 0
+    stats = {"worlds": worlds, "tasks": done, "total": total, "rate": rate}
+    achievements = [
+      ("🌱","Primera aventura","Creá tu primer mundo.",worlds >= 1),
+      ("🎯","Primer objetivo","Completá al menos un objetivo.",done >= 1),
+      ("⚒️","Manos a la obra","Completá 10 objetivos.",done >= 10),
+      ("🏅","Constructor constante","Completá 25 objetivos.",done >= 25),
+      ("🌍","Multimundial","Creá 3 mundos.",worlds >= 3),
+      ("💯","Perfeccionista","Completá todos los objetivos de tus mundos.",total > 0 and done == total),
+    ]
+    return render_template("achievements.html", stats=stats, achievements=achievements)
+
 @app.route("/manifest.json")
 def manifest(): return send_from_directory(".", "manifest.json", mimetype="application/manifest+json")
 @app.route("/service-worker.js")
